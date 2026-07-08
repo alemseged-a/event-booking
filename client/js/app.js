@@ -46,7 +46,7 @@
           <h1>Find your next night out, gate to gate.</h1>
           <p class="lead">Browse live events, grab a seat, and get a ticket you can actually show up with. Built end-to-end with a secured REST API behind it.</p>
           <form class="search-bar" id="searchForm">
-            <input type="text" name="search" placeholder="Search events…" />
+            <input type="text" name="search" placeholder="Search events…" aria-label="Search events" />
             <select name="category"><option value="">All categories</option></select>
             <select name="city"><option value="">All cities</option></select>
             <label class="row" style="color:#F1EADA; font-size:0.85rem; gap:6px;">
