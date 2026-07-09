@@ -2,7 +2,7 @@ const { run, get } = require('../config/db');
 
 function store(userId, token, expiresAt) {
   return run(
-    `INSERT INTO refresh_tokens (user_id, token, expires_at) VALUES (?, ?, ?)`,
+    `INSERT INTO refresh_tokens (user_id, token, expires_at) VALUES (?, ?, ?) RETURNING id`,
     [userId, token, expiresAt.toISOString()]
   );
 }

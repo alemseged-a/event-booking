@@ -4,7 +4,7 @@ const PUBLIC_COLUMNS = 'id, full_name, email, role, created_at';
 
 async function createUser({ fullName, email, passwordHash, role = 'user' }) {
   const result = await run(
-    `INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)`,
+    `INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, ?) RETURNING id`,
     [fullName, email, passwordHash, role]
   );
   return findById(result.id);
