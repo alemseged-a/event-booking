@@ -6,7 +6,7 @@
  * Usage: npm run db:seed
  */
 require('dotenv').config();
-const { run, get, all } = require('../config/db');
+const { run, get, all, pool } = require('../config/db');
 const { hashPassword } = require('../utils/hash');
 
 async function seed() {
@@ -21,7 +21,7 @@ async function seed() {
   } else {
     const passwordHash = await hashPassword(adminPassword);
     const result = await run(
-      `INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, 'admin')`,
+      `INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, 'admin') RETURNING id`,
       ['System Admin', adminEmail, passwordHash]
     );
     adminId = result.id;
@@ -35,7 +35,7 @@ async function seed() {
     if (existing) {
       categoryIds[name] = existing.id;
     } else {
-      const result = await run('INSERT INTO categories (name) VALUES (?)', [name]);
+      const result = await run('INSERT INTO categories (name) VALUES (?) RETURNING id', [name]);
       categoryIds[name] = result.id;
     }
   }
@@ -52,7 +52,7 @@ async function seed() {
       venueIds.push(existing.id);
     } else {
       const result = await run(
-        'INSERT INTO venues (name, address, city, capacity) VALUES (?, ?, ?, ?)',
+        'INSERT INTO venues (name, address, city, capacity) VALUES (?, ?, ?, ?) RETURNING id',
         [v.name, v.address, v.city, v.capacity]
       );
       venueIds.push(result.id);
@@ -125,7 +125,4 @@ seed()
     console.error('Seeding failed:', err);
     process.exitCode = 1;
   })
-  .finally(() => {
-    // give sqlite a moment to flush, then exit
-    setTimeout(() => process.exit(), 200);
-  });
+  .finally(() => pool.end());
