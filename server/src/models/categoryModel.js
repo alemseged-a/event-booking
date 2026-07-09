@@ -5,7 +5,7 @@ function findAll() {
 }
 
 async function create(name) {
-  const result = await run('INSERT INTO categories (name) VALUES (?)', [name]);
+  const result = await run('INSERT INTO categories (name) VALUES (?) RETURNING id', [name]);
   return get('SELECT * FROM categories WHERE id = ?', [result.id]);
 }
 

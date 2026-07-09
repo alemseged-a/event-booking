@@ -6,7 +6,7 @@ function findAll() {
 
 async function create({ name, address, city, capacity }) {
   const result = await run(
-    'INSERT INTO venues (name, address, city, capacity) VALUES (?, ?, ?, ?)',
+    'INSERT INTO venues (name, address, city, capacity) VALUES (?, ?, ?, ?) RETURNING id',
     [name, address || null, city || null, capacity]
   );
   return get('SELECT * FROM venues WHERE id = ?', [result.id]);
