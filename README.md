@@ -29,7 +29,7 @@ own bookings (which releases the seats back to the event).
 |---|---|
 | Runtime | Node.js |
 | Backend framework | Express.js |
-| Database | SQLite (relational) via `sqlite3`, raw SQL (no ORM) |
+| Database | PostgreSQL (relational) via `pg`, raw SQL (no ORM) |
 | Auth | JWT (access + refresh tokens, refresh-token rotation) |
 | Password storage | `bcryptjs` hashing (12 salt rounds) |
 | Authorization | Role-based middleware (`user` / `admin`) |
@@ -52,7 +52,7 @@ event-booking-system/
 │   ├── src/
 │   │   ├── app.js               # Express app, middleware, route mounting
 │   │   ├── server.js             # Entry point
-│   │   ├── config/db.js          # SQLite connection + promisified helpers + transaction()
+│   │   ├── config/db.js          # PostgreSQL pool + promisified helpers + transaction()
 │   │   ├── db/
 │   │   │   ├── schema.sql        # DDL — full relational schema
 │   │   │   ├── init.js           # Applies schema.sql
@@ -63,7 +63,7 @@ event-booking-system/
 │   │   ├── middleware/            # authMiddleware (JWT), roleMiddleware (RBAC), rateLimiter, errorMiddleware, validateMiddleware
 │   │   ├── validators/            # express-validator rule sets per resource
 │   │   └── utils/                 # jwt.js, hash.js, logger.js
-│   ├── database/                  # schema.sql copy + the generated .sqlite file (git-ignored) lives here
+│   ├── database/                  # schema.sql copy (kept for reference)
 │   ├── logs/                      # winston log output (git-ignored)
 │   ├── .env.example
 │   └── package.json
@@ -91,6 +91,7 @@ An Entity–Relationship diagram is in [`docs/ER-DIAGRAM.md`](docs/ER-DIAGRAM.md
 ### Prerequisites
 - Node.js 18+
 - npm
+- PostgreSQL 13+ (running locally, or a connection string to a hosted instance)
 
 ### Steps
 
@@ -99,16 +100,22 @@ An Entity–Relationship diagram is in [`docs/ER-DIAGRAM.md`](docs/ER-DIAGRAM.md
 cd server
 npm install
 
-# 2. Configure environment variables
-cp .env.example .env
-# then open .env and set real values for JWT_ACCESS_SECRET / JWT_REFRESH_SECRET
-# (generate one with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")
+# 2. Create a PostgreSQL database (skip if it already exists)
+createdb event_booking
+# or, from the psql prompt: CREATE DATABASE event_booking;
 
-# 3. Create the database and seed demo data (admin account + sample events)
+# 3. Configure environment variables
+cp .env.example .env
+# then open .env and:
+#  - set DATABASE_URL (or the PGHOST/PGUSER/PGPASSWORD/PGDATABASE vars) to point at your database
+#  - set real values for JWT_ACCESS_SECRET / JWT_REFRESH_SECRET
+#    (generate one with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")
+
+# 4. Create the schema and seed demo data (admin account + sample events)
 npm run db:init
 npm run db:seed
 
-# 4. Start the server
+# 5. Start the server
 npm start          # production
 # or
 npm run dev         # nodemon, auto-restart on changes
@@ -145,7 +152,8 @@ to use different credentials.) Regular accounts can be created via the
 |---|---|
 | `PORT` | Port the API/server listens on |
 | `CLIENT_ORIGIN` | Allowed CORS origin if the client is served separately |
-| `DB_PATH` | Path to the SQLite database file |
+| `DATABASE_URL` | Full PostgreSQL connection string (takes precedence if set) |
+| `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` / `PGDATABASE` | Discrete PostgreSQL connection settings, used if `DATABASE_URL` is not set |
 | `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` | Secrets used to sign JWTs — **must** be changed from the example values |
 | `JWT_ACCESS_EXPIRES` / `JWT_REFRESH_EXPIRES` | Token lifetimes (e.g. `15m`, `7d`) |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | Credentials created by `npm run db:seed` |
