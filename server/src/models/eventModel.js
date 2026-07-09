@@ -39,7 +39,7 @@ async function findAll({ category, city, search, upcomingOnly, includeAll = fals
     params.push(`%${search}%`, `%${search}%`);
   }
   if (upcomingOnly) {
-    clauses.push("e.start_time >= datetime('now')");
+    clauses.push('e.start_time >= NOW()');
   }
 
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
@@ -54,7 +54,7 @@ async function create({ title, description, categoryId, venueId, organizerId, st
   const result = await run(
     `INSERT INTO events
       (title, description, category_id, venue_id, organizer_id, start_time, end_time, price, total_seats, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
     [title, description || null, categoryId || null, venueId || null, organizerId, startTime, endTime || null, price, totalSeats, status || 'published']
   );
   return findById(result.id);

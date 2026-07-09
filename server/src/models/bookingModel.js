@@ -45,7 +45,7 @@ function create({ userId, eventId, seatsRequested }) {
 
     const result = await run(
       `INSERT INTO bookings (booking_reference, user_id, event_id, seats_booked, total_price, status)
-       VALUES (?, ?, ?, ?, ?, 'confirmed')`,
+       VALUES (?, ?, ?, ?, ?, 'confirmed') RETURNING id`,
       [reference, userId, eventId, seatsRequested, totalPrice]
     );
 
