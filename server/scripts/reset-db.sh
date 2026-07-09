@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Wipes the local SQLite file and rebuilds it from schema.sql + seed data.
+# Drops all app tables and rebuilds them from schema.sql + seed data.
 # Handy during development when you want a clean slate.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-DB_FILE="${DB_PATH:-./database/event_booking.sqlite}"
-
-echo "Removing $DB_FILE (if present)..."
-rm -f "$DB_FILE"
+echo "Dropping existing tables (if present)..."
+node -e "
+require('dotenv').config();
+const { pool } = require('./src/config/db');
+(async () => {
+  await pool.query('DROP TABLE IF EXISTS bookings, refresh_tokens, events, venues, categories, users CASCADE;');
+  await pool.end();
+  console.log('Tables dropped.');
+})();
+"
 
 echo "Re-applying schema..."
 npm run db:init

@@ -1,7 +1,7 @@
 {
   "name": "event-booking-server",
   "version": "1.0.0",
-  "description": "Event Booking System — Express + JWT + SQLite backend (Web Programming II final project)",
+  "description": "Event Booking System — Express + JWT + PostgreSQL backend (Web Programming II final project)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -21,7 +21,7 @@
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
-    "sqlite3": "^5.1.7",
+    "pg": "^8.12.0",
     "winston": "^3.13.1"
   },
   "devDependencies": {
