@@ -169,7 +169,10 @@ code {
 
 /* ---------------- Hero ---------------- */
 .hero {
-  background: linear-gradient(180deg, var(--ink) 0%, var(--ink-light) 100%);
+  background-image: url('../assets/hero-pattern.svg'),
+    linear-gradient(180deg, var(--ink) 0%, var(--ink-light) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 220px 220px, cover;
   color: var(--text-on-ink);
   padding: 56px 0 72px;
   margin: -1px 0 0;
