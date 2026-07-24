@@ -182,16 +182,14 @@ require the `admin` role.
 | DELETE | `/bookings/:id` | Owner or Admin | Cancel a booking |
 | GET/POST | `/categories`, `/venues` | Public read / Admin write | Catalog data used by event forms |
 
-## 7. Security & "beyond the course" features
+## 7. Security features
 
-Required concepts:
 - **Authentication** — JWT-based login/register.
 - **Authorization** — role-based middleware (`requireRole('admin')`) guarding admin routes.
 - **JWT** — short-lived access tokens + longer-lived, DB-persisted, rotating refresh tokens.
 - **Hashing** — `bcryptjs`, 12 salt rounds, passwords never stored or logged in plain text.
 - **Logging** — `winston` (structured file logs: `server/logs/combined.log`, `error.log`) + `morgan` HTTP access logs.
 
-Extras beyond the course material:
 - **Refresh token rotation & revocation** (persisted in `refresh_tokens`, deleted/rotated on refresh and logout).
 - **Server-side input validation** on every write endpoint (`express-validator`).
 - **Rate limiting** on auth endpoints to slow down brute-force attempts, plus a general API limiter (`express-rate-limit`).
@@ -211,25 +209,3 @@ No framework and no EJS templating are used — it's a genuinely separate
 client that only talks to the API over HTTP, per the project's requirement
 that the submission not be an EJS-only server-rendered app.
 
-## 9. Extra features you can implement beyond this baseline
-
-This submission is intentionally left with a couple of natural extension
-points if you want to push further for extra credit: file uploads for event
-cover images, email notifications on booking, pagination on the events list,
-and automated tests (e.g. `supertest` + `jest`) are all reasonable next
-steps that fit cleanly into the existing MVC structure.
-
-## 10. Git history
-
-This project was committed incrementally as it was built (schema → data
-layer → middleware → models → controllers/validators → routes/app wiring →
-frontend), rather than as a single bulk upload — see `git log` for the full,
-descriptive commit history. Continue that pattern (small, descriptive
-commits) as you customize the project further.
-
----
-
-Good luck with your defense — know why every piece here exists, especially
-the auth flow (`server/src/controllers/authController.js`) and the
-transactional booking logic (`server/src/models/bookingModel.js`), since
-those are the parts most likely to come up in questions.
